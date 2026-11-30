@@ -33,7 +33,9 @@ Everything you need at a glance is on the front: your live status, the deadline 
 - The schedule settings are always reachable in Settings, whichever mode you're in.
 
 ### Genesys Queue Sync
-- Your Omni-Channel status drives the Genesys "On Queue" toggle: **Available → On Queue**, anything else → **Off Queue**.
+- Your Omni-Channel status drives the Genesys "On Queue" toggle: **Available → On Queue**, anything else → **Off Queue**, with one exception below.
+- **By case priority** — on a web case, Genesys goes **Off Queue** the moment the case arrives. A **P1 or P2** keeps you Off; a **P3 or P4** puts you back **On Queue** after **5 minutes**, time to read the case and judge whether it's really more than a P3; meanwhile a live countdown slides out of the phone, and the top line says when. If the priority can't be read, you stay Off.
+- **The phone** in the middle of the popup's footer shows the queue: green when On Queue, slashed when Off. Click it to flip the queue for the case in hand, for a P3 that is really a P1, say, or one that needs a remote session; while its countdown runs, a click slides the countdown back in and holds you Off until the case's tab is closed. It lasts until your Omni status next changes, usually when the case closes, then goes back to automatic, and a second click undoes it sooner. It shows while Sync with Omni is on and Genesys is on Auto.
 - One-way by design — a Genesys call never changes your Omni-Channel status, because web cases take priority.
 - Only the queue toggle is touched. Your Genesys presence is left alone.
 - Works while the Genesys tab sits in the background, so you can stay in Salesforce and your queue still follows.
@@ -59,7 +61,8 @@ Everything you need at a glance is on the front: your live status, the deadline 
 - **Alert sound** — a switch in **Settings → Timers & alerts** for anyone working near colleagues. Turning it off silences everything except New cases, whose first-response SLA is too important to mute. It affects sound only; countdowns and notifications carry on.
 - New cases carry the first-response SLA, so they are marked as such and sort first.
 - **Timers are pulled automatically**, without reopening cases that haven't changed. Once a shift (every 12 hours) a full pull reads every case with a timer. After that, every 15 minutes the extension glances at your My Cases list (opening or refreshing the popup counts as a check and restarts the 15 minutes), and opens a case only when it is new to you or its status changed to one with a timer, a minute after the change so Salesforce has started the new milestone. Unchanged cases are never reopened; their deadlines are already known and keep counting down.
-  - The glance and its reads wait until Salesforce is out of sight or you've been idle for a minute (no key, click, scroll or typing), and never run while a case is assigned to you or a dialog is open.
+  - The glance and its reads wait until Salesforce is out of sight or you've been idle in it for 5 minutes (no key, click, scroll or typing, and no cursor left in an editor), and never run while a case is assigned to you or a dialog is open. Coming back to the tab counts as working.
+  - If you come back or touch the page while one is running, it stops at the next case. If you only came back, it closes what it opened and returns you to where you were; once you've clicked or typed, it leaves your view exactly where you put it. **Pull timers now** always runs to the end, since you asked for it.
   - Cases in **New** are never closed by the extension, and normally never opened either: Omni opens a New case in its own tab the moment it's assigned, so its first-response countdown is read straight off the screen. The one exception is a New case assigned by hand, which arrives with no tab: once you're idle or away, it's opened once and left open, as Omni would have, so its countdown and SLA chimes work. Close it and it stays closed.
   - A case you open yourself has its timer read from the screen within about 10 seconds, so a status you change on an open case needs no pull at all.
   - A list that is only partly loaded is never compared, and a case that shows no timer after two reads is left to the next full pull.
@@ -104,6 +107,7 @@ Open Developer Tools with **F12** (or Settings → More Tools → Developer Tool
 - For Genesys sync issues, check **both** the Salesforce tab and the Genesys tab.
 - If the chime plays but no desktop notification appears, the notification is being suppressed by the operating system — check Windows notification settings and Focus Assist for Chrome.
 - If a chime doesn't sound when you expect one, turn on **Verbose** in that service worker console: the extension explains every chime it declines, and why.
+- To see what became of the last 20 SLA warnings (whether the chime played and whether the notification appeared), pick **Salesforce Status Helper** in the Salesforce tab console's context menu (where it says *top*) and run `chrome.storage.local.get({sfshWarningLog:[]}, d => console.table(d.sfshWarningLog))`.
 
 Please include those log lines when reporting an issue. They're there on purpose, and they usually name the problem outright.
 
